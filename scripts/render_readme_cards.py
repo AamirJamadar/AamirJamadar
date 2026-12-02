@@ -381,6 +381,129 @@ def heatmap(data):
                              f'Contribution graph: {data["total_contributions"]:,} contributions in the last year'))
 
 
+# ---- 6 · dot matrix nameplate -------------------------------------------------
+DOT_GLYPHS = {
+    "A": [
+        ".###.",
+        "#...#",
+        "#...#",
+        "#####",
+        "#...#",
+        "#...#",
+        "#...#",
+    ],
+    "a": [
+        ".....",
+        ".....",
+        ".###.",
+        "....#",
+        ".####",
+        "#...#",
+        ".####",
+    ],
+    "m": [
+        ".......",
+        ".......",
+        ".##.##.",
+        "#..#..#",
+        "#..#..#",
+        "#..#..#",
+        "#..#..#",
+    ],
+    "i": [
+        ".#.",
+        "...",
+        "##.",
+        ".#.",
+        ".#.",
+        ".#.",
+        "###",
+    ],
+    "r": [
+        "....",
+        "....",
+        "#.##",
+        "##..",
+        "#...",
+        "#...",
+        "#...",
+    ],
+    "J": [
+        "..###",
+        "....#",
+        "....#",
+        "....#",
+        "#...#",
+        "#...#",
+        ".###.",
+    ],
+    "d": [
+        "....#",
+        "....#",
+        ".####",
+        "#...#",
+        "#...#",
+        "#...#",
+        ".####",
+    ],
+    " ": ["...."] * 7,
+}
+
+
+def dotmatrix(label="Aamir Jamadar"):
+    rows = [""] * 7
+    split_col = None
+    for idx, ch in enumerate(label):
+        glyph = DOT_GLYPHS[ch]
+        if ch == " ":
+            split_col = len(rows[0])
+        for r in range(7):
+            if idx > 0:
+                rows[r] += "."
+            rows[r] += glyph[r]
+
+    pad_x, pad_y = 2, 2
+    ncols = len(rows[0]) + pad_x * 2
+    nrows = 7 + pad_y * 2
+    step = 10.0
+    radius = 3.5
+    gx = (W - (ncols - 1) * step) / 2
+    gy = 40.0
+    h = int(gy * 2 + (nrows - 1) * step)
+
+    bg_dots = []
+    fg_dots = []
+    for r in range(nrows):
+        cy = gy + r * step
+        text_r = r - pad_y
+        for c in range(ncols):
+            cx = gx + c * step
+            text_c = c - pad_x
+            lit = (
+                0 <= text_r < 7
+                and 0 <= text_c < len(rows[0])
+                and rows[text_r][text_c] == "#"
+            )
+            if lit:
+                color = TECH if (split_col is not None and text_c >= split_col) else INK
+                delay = 0.25 + c * 0.015 + r * 0.01
+                fg_dots.append(
+                    f'<circle class="p" style="animation-delay:{delay:.2f}s" '
+                    f'cx="{cx:.1f}" cy="{cy:.1f}" r="{radius}" fill="{color}"/>'
+                )
+            else:
+                bg_dots.append(
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{radius}" fill="{PAPER_DEEP}"/>'
+                )
+
+    body = f"""
+<rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
+<g>{''.join(bg_dots)}</g>
+<g>{''.join(fg_dots)}</g>
+"""
+    write("dotmatrix.svg", svg(W, h, body, [], f"{label} in dot matrix"))
+
+
 def repo_stars():
     stars = {}
     try:
@@ -413,3 +536,4 @@ if __name__ == "__main__":
     section_title("What I'm", "coding", "dark")
     section_title("What I'm", "coding", "light")
     heatmap(data)
+    dotmatrix()

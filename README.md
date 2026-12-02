@@ -12,3 +12,7 @@
   <a href="https://www.linkedin.com/in/jamadaraamir/">LinkedIn ↗</a> &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="mailto:aamirjamadar2007@gmail.com">Email ↗</a>
 </p>
+
+<div align="center">
+<img src="./cards/dotmatrix.svg" width="100%" alt="Aamir Jamadar in dot matrix" />
+</div>
