@@ -108,7 +108,7 @@ def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
 def write(name, content):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
     print(f"wrote cards/{name} ({len(content) // 1024} KB)")
 
@@ -240,17 +240,16 @@ def tile(name, label, color, on, num, word, blurb, delay, pos):
 def activity(data):
     h = 340
     monthly = data["monthly"][-12:]
-    best = max(monthly[:-1] or monthly, key=lambda m: m["total"])
-    top = best["total"]
+    best = max(monthly, key=lambda m: m["total"])
+    top = max(best["total"], 1)
     x0, x1, base, maxh, gap = 40, 600, 292, 140, 10
     bw = (x1 - x0 - gap * (len(monthly) - 1)) / len(monthly)
     bars = []
     for i, m in enumerate(monthly):
-        partial = i == len(monthly) - 1
-        is_best = m is best
-        bh = max(4, round(m["total"] / top * maxh))
+        is_best = m is best and m["total"] > 0
+        bh = 4 if m["total"] == 0 else max(8, round(m["total"] / top * maxh))
         x = x0 + i * (bw + gap)
-        fill = TECH if is_best else ("#c9c9c4" if partial else INK)
+        fill = TECH if is_best else (PAPER_DEEP if m["total"] == 0 else INK)
         label = datetime.date.fromisoformat(m["month"] + "-01").strftime("%b")
         bars.append(
             f'<rect class="g" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x:.1f}" y="{base - bh}" '
@@ -258,10 +257,11 @@ def activity(data):
             f'<text class="f" style="animation-delay:{2.2 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base + 22}" '
             f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{MUTED}">{label}</text>'
         )
-        if is_best:
+        if m["total"] > 0:
+            val_fill = TECH if is_best else MUTED
             bars.append(
-                f'<text class="p" style="animation-delay:3.2s" x="{x + bw / 2:.1f}" y="{base - bh - 10}" '
-                f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{TECH}">{m["total"]:,}</text>'
+                f'<text class="p" style="animation-delay:{2.4 + i * 0.07:.2f}s" x="{x + bw / 2:.1f}" y="{base - bh - 10}" '
+                f'text-anchor="middle" font-family="{MONO}" font-size="11" fill="{val_fill}">{m["total"]:,}</text>'
             )
     cs = data["current_streak"]["length"]
     ls = data["longest_streak"]["length"]
@@ -328,54 +328,68 @@ def section_title(text, italic, theme):
 
 
 # ---- 5 · blue contribution graph -----------------------------------------------
-BLUE = [PAPER_DEEP, "#c8d3ff", "#94a8ff", "#6280ff", TECH, "#1a3be0"]
+BLUE = [PAPER_DEEP, "#c8d3ff", "#8aa0ff", TECH, "#1a3be0"]
 
 
-def level_for(c):
-    return 0 if c == 0 else 1 if c <= 5 else 2 if c <= 15 else 3 if c <= 30 else 4 if c <= 50 else 5
+def level_for(day, max_count):
+    c = day["count"]
+    if c <= 0:
+        return 0
+    if "level" in day and 1 <= int(day["level"]) <= 4:
+        return int(day["level"])
+    ratio = c / max(max_count, 1)
+    return 1 if ratio <= 0.25 else 2 if ratio <= 0.5 else 3 if ratio <= 0.75 else 4
 
 
 def heatmap(data):
     days = data["days"]
     first = datetime.date.fromisoformat(days[0]["date"])
     lead = (first.weekday() + 1) % 7  # sunday = 0
-    cell, step, gx, gy = 12, 15, 44, 96
-    cells, months, seen = [], [], set()
+    cell, step, gx, gy = 12, 15, 44, 108
+    max_count = max((d["count"] for d in days), default=1)
+    cells, month_cols = [], {}
     for i, day in enumerate(days):
         k = i + lead
         col, row = divmod(k, 7)
         date = datetime.date.fromisoformat(day["date"])
-        if date.day <= 7 and (date.year, date.month) not in seen and row == 0:
-            seen.add((date.year, date.month))
-            months.append((col, date.strftime("%b")))
+        ym = (date.year, date.month)
+        if ym not in month_cols:
+            month_cols[ym] = (col, date.strftime("%b"))
+        elif row == 0 and date.day <= 7:
+            month_cols[ym] = (col, date.strftime("%b"))
         c = day["count"]
+        lvl = level_for(day, max_count)
         delay = 1.0 + col * 0.03 + row * 0.02
         cells.append(
             f'<rect class="p" style="animation-delay:{delay:.2f}s" x="{gx + col * step}" y="{gy + row * step}" '
-            f'width="{cell}" height="{cell}" rx="3" fill="{BLUE[level_for(c)]}">'
+            f'width="{cell}" height="{cell}" rx="3" fill="{BLUE[lvl]}">'
             f'<title>{day["date"]}: {c} contribution{"s" if c != 1 else ""}</title></rect>'
         )
     ncols = (len(days) + lead + 6) // 7
     right = gx + ncols * step - 3
+    months = sorted(month_cols.values(), key=lambda x: x[0])
+    # Drop leading partial month if the next month label sits within 2 columns
+    if len(months) >= 2 and months[1][0] - months[0][0] <= 2:
+        months = months[1:]
     labels = "".join(
-        f'<text x="{gx + col * step}" y="{gy + 7 * step + 16}" font-family="{MONO}" font-size="11" fill="{MUTED}">{m}</text>'
-        for col, m in months if col < ncols - 12
+        f'<text x="{gx + col * step}" y="{gy - 10}" font-family="{MONO}" font-size="11" fill="{MUTED}">{m}</text>'
+        for col, m in months
     )
     legend_x = right - len(BLUE) * 14
     legend = "".join(
-        f'<rect x="{legend_x + i * 14}" y="{gy + 7 * step + 6}" width="11" height="11" rx="2.5" fill="{c}"/>'
+        f'<rect x="{legend_x + i * 14}" y="{gy + 7 * step + 8}" width="11" height="11" rx="2.5" fill="{c}"/>'
         for i, c in enumerate(BLUE)
     )
     h = gy + 7 * step + 44
     body = f"""
 <rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
-<text class="r" {d(0.8)} x="42" y="62" font-family="{SERIF}" font-size="34" fill="{INK}">Every day, <tspan font-style="italic" fill="{TECH}">in blue</tspan></text>
-<text class="f" {d(0.8)} x="{right}" y="60" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">REFRESHED DAILY</text>
+<text class="r" {d(0.8)} x="42" y="60" font-family="{SERIF}" font-size="34" fill="{INK}">Every day, <tspan font-style="italic" fill="{TECH}">in blue</tspan></text>
+<text class="f" {d(0.8)} x="{right}" y="58" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">REFRESHED EVERY 3H</text>
 {''.join(cells)}
 <g class="f" {d(2.4)}>{labels}
-<text x="{legend_x - 8}" y="{gy + 7 * step + 16}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{MUTED}">less</text>
+<text x="{legend_x - 8}" y="{gy + 7 * step + 18}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{MUTED}">less</text>
 {legend}
-<text x="{legend_x + len(BLUE) * 14 + 2}" y="{gy + 7 * step + 16}" font-family="{MONO}" font-size="11" fill="{MUTED}">more</text></g>
+<text x="{legend_x + len(BLUE) * 14 + 2}" y="{gy + 7 * step + 18}" font-family="{MONO}" font-size="11" fill="{MUTED}">more</text></g>
 """
     write("heatmap.svg", svg(W, h, body, ["serif", "serif-i", "mono"],
                              f'Contribution graph: {data["total_contributions"]:,} contributions in the last year'))

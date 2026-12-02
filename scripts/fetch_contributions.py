@@ -112,11 +112,23 @@ def build_data(days):
     }
 
 
+def _payload_without_timestamp(d):
+    return {k: v for k, v in d.items() if k != "generated_at"}
+
+
 if __name__ == "__main__":
     days = fetch_days()
     data = build_data(days)
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w") as f:
+    if os.path.exists(OUT_PATH):
+        try:
+            existing = json.load(open(OUT_PATH, encoding="utf-8"))
+            if _payload_without_timestamp(existing) == _payload_without_timestamp(data):
+                print(f"unchanged {OUT_PATH}: {data['total_contributions']} contributions")
+                sys.exit(0)
+        except Exception:
+            pass
+    with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2)
     print(f"wrote {OUT_PATH}: {data['total_contributions']} contributions, "
           f"current streak {data['current_streak']['length']}, "
