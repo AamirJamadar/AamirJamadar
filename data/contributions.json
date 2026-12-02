@@ -1,26 +1,26 @@
 {
   "username": "AamirJamadar",
-  "generated_at": "2026-11-22T14:27:14Z",
+  "generated_at": "2026-12-02T13:05:48Z",
   "range": {
-    "start": "2025-11-23",
-    "end": "2026-11-22"
+    "start": "2025-11-30",
+    "end": "2026-12-02"
   },
-  "total_contributions": 6,
-  "active_days": 3,
-  "avg_per_active_day": 2.0,
+  "total_contributions": 10,
+  "active_days": 6,
+  "avg_per_active_day": 1.7,
   "current_streak": {
-    "length": 1,
-    "start": "2026-11-22",
-    "end": "2026-11-22"
+    "length": 2,
+    "start": "2026-12-01",
+    "end": "2026-12-02"
   },
   "longest_streak": {
-    "length": 1,
-    "start": "2026-09-17",
-    "end": "2026-09-17"
+    "length": 2,
+    "start": "2026-12-01",
+    "end": "2026-12-02"
   },
   "best_day": {
     "date": "2026-11-22",
-    "count": 3
+    "count": 4
   },
   "monthly": [
     {
@@ -73,45 +73,14 @@
     },
     {
       "month": "2026-11",
-      "total": 3
+      "total": 5
+    },
+    {
+      "month": "2026-12",
+      "total": 2
     }
   ],
   "days": [
-    {
-      "date": "2025-11-23",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-24",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-25",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-26",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-27",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-28",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-29",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-11-30",
       "count": 0,
@@ -1570,7 +1539,7 @@
     {
       "date": "2026-09-17",
       "count": 1,
-      "level": 2
+      "level": 1
     },
     {
       "date": "2026-09-18",
@@ -1605,7 +1574,7 @@
     {
       "date": "2026-09-24",
       "count": 2,
-      "level": 3
+      "level": 2
     },
     {
       "date": "2026-09-25",
@@ -1899,8 +1868,58 @@
     },
     {
       "date": "2026-11-22",
-      "count": 3,
+      "count": 4,
       "level": 4
+    },
+    {
+      "date": "2026-11-23",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-24",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-25",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-26",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-27",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-28",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-11-29",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "date": "2026-11-30",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-12-01",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "date": "2026-12-02",
+      "count": 1,
+      "level": 1
     }
   ]
 }
