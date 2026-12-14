@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 DATA = os.path.join(ROOT, "data", "contributions.json")
 OUT = os.path.join(ROOT, "cards")
+DOCS = os.path.join(ROOT, "docs")
 FONTS = os.path.join(ROOT, "fonts")
 PORTRAIT = os.path.join(ROOT, "aamir-ascii.svg")
 
@@ -69,7 +70,7 @@ BASE_CSS = """
 .ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
 .sh{animation:sheen 5s ease-in-out infinite}
 .rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
-@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}.blue-line,.link-line,.cnt-step,.cnt-final,.sv0,.sv1,.sv2,.sv1 .stat-muted{animation:none!important}.cnt-step{opacity:0!important}.cnt-final{opacity:1!important}}
 """
 
 
@@ -89,17 +90,30 @@ GAP = 12          # gap between cards, baked into the SVGs (GitHub's own spacing
 BOTTOM = 12       # bottom padding per row, matching GAP
 COL = W / 3       # each card in a row of three is exactly a third of the column
 
+# Instrument Serif 52px glyph advances so "contributions" stays anchored during count-up
+SERIF_52_ADV = {
+    "0": 23.92, "1": 12.948, "2": 21.008, "3": 19.292, "4": 20.436,
+    "5": 19.864, "6": 21.008, "7": 18.928, "8": 22.516, "9": 20.904,
+    ",": 11.284, " ": 8.84,
+}
 
-def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM):
+
+def svg(w, h, body, fonts, label, extra_css="", left=0, right=0, bottom=BOTTOM, include_fonts=True, svg_cls=""):
     """Card of w x h drawn at x=left inside a transparent canvas, padded so rows tile exactly."""
     if left:
         body = f'<g transform="translate({left:.3f} 0)">{body}</g>'
     w, h = w + left + right, h + bottom
-    css = font_face(fonts) + BASE_CSS + extra_css
-    if os.environ.get("STATIC"):  # preview: show every animation at its end state
-        css += ".r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}"
+    css = (font_face(fonts) if include_fonts else "") + BASE_CSS + extra_css
+    if os.environ.get("STATIC"):  # preview: show every animation at its idle/end state
+        css += (
+            ".r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro{animation:none!important;opacity:1!important;transform:none!important}"
+            ".sh,.rg{display:none}"
+            ".blue-line,.link-line,.cnt-step,.cnt-final,.sv0,.sv1,.sv2,.sv1 .stat-muted{animation:none!important}"
+            ".cnt-step{opacity:0!important}.cnt-final{opacity:1!important}"
+        )
+    cls_attr = f' class="{svg_cls}"' if svg_cls else ""
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.3f}" height="{h}" viewBox="0 0 {w:.3f} {h}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg"{cls_attr} width="{w:.3f}" height="{h}" viewBox="0 0 {w:.3f} {h}" '
         f'role="img" aria-label="{escape(label)}"><title>{escape(label)}</title>'
         f"<style>{css}</style>{body}</svg>"
     )
@@ -124,11 +138,10 @@ def text_lines(x, y, lines, lh, attrs):
 
 
 # ---- 1 · hero -----------------------------------------------------------------
-def hero():
+def hero(interactive=False):
     h = 420
     src = open(PORTRAIT).read()
     rows = re.findall(r'<text xml:space="preserve"[^>]*\by="([\d.]+)"[^>]*>(.*?)</text>', src, re.S)
-    n = len(rows)
     portrait = []
     for i, (y, txt) in enumerate(rows):
         # rows "print" top to bottom like a slow terminal
@@ -138,6 +151,15 @@ def hero():
             f'textLength="800" lengthAdjust="spacing">{txt}</text>'
         )
     s = 0.41
+    link_inner = (
+        f'<text x="48" y="396" font-family="{MONO}" font-size="13" fill="{INK}">theaamirjamadar.vercel.app</text>'
+        # Effect: Vercel link underline (hidden at rest via dashoffset 205)
+        f'<line class="link-line" x1="48" y1="401" x2="251" y2="401" stroke="{TECH}" stroke-width="1.5" stroke-linecap="round"/>'
+        # Effect: Diagonal arrow nudge (.nu loops gently in autoplay; .nu-wrap nudges on hover in interactive)
+        f'<g class="nu-wrap"><text class="nu" x="256" y="396" font-family="{MONO}" font-size="13" fill="{TECH}">&#8599;</text></g>'
+    )
+    if interactive:
+        link_inner = f'<a href="https://theaamirjamadar.vercel.app/" target="_blank" rel="noopener">{link_inner}</a>'
     body = f"""
 <defs>
   <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
@@ -159,19 +181,36 @@ def hero():
   {text_lines(48, 338, ["2nd-year CSE student at AMBIT.", "I like solving problems and building small projects."], 27, f'font-family="{SANS}" font-size="18" fill="{INK_SOFT}"')}
 </g>
 <g class="f" {d(0.8)}>
-  <text x="48" y="396" font-family="{MONO}" font-size="13" fill="{INK}">theaamirjamadar.vercel.app</text>
-  <text class="nu" x="256" y="396" font-family="{MONO}" font-size="13" fill="{TECH}">&#8599;</text>
+  {link_inner}
 </g>
 <g transform="translate(520 46) scale({s}) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
   {''.join(portrait)}
 </g>
 """
-    write("hero.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                          "Aamir Jamadar. 2nd-year CSE student at AMBIT. I like solving problems and building small projects."))
+    if interactive:
+        # Version 1: hover-triggered underline draw + diagonal arrow nudge (idle state matches original)
+        extra_css = (
+            ".link-line{stroke-dasharray:205;stroke-dashoffset:205;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.2,1)}"
+            ".nu-wrap{transform-box:fill-box;transition:transform .28s cubic-bezier(.2,.8,.2,1)}"
+        )
+    else:
+        # Version 2 (Autoplay): draws link underline on load (1.0s) and replays gently every 7s; .nu loops arrow nudge
+        extra_css = (
+            "@keyframes link-loop{0%,6%{stroke-dashoffset:205;opacity:1}16%,78%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:0}87%,100%{stroke-dashoffset:205;opacity:0}}"
+            ".link-line{stroke-dasharray:205;stroke-dashoffset:205;animation:link-loop 7s cubic-bezier(.2,.8,.2,1) 1.0s infinite}"
+        )
+    out = svg(
+        W, h, body, ["serif", "serif-i", "sans", "mono"],
+        "Aamir Jamadar. 2nd-year CSE student at AMBIT. I like solving problems and building small projects.",
+        extra_css=extra_css, include_fonts=not interactive, svg_cls="v1-svg" if interactive else "",
+    )
+    if interactive:
+        return out
+    write("hero.svg", out)
 
 
 # ---- 2 · activity (monthly bars) ------------------------------------------------
-def activity(data):
+def activity(data, interactive=False):
     h = 340
     monthly = data["monthly"][-12:]
     best = max(monthly, key=lambda m: m["total"])
@@ -201,9 +240,10 @@ def activity(data):
     ls = data["longest_streak"]["length"]
     streak_note = "current streak, and the longest" if cs >= ls else f"current streak, longest {ls}"
     total_days = len(data["days"])
+    # Effect: Streak stats (idle dark/grey -> blue sequentially)
     stats = [
         (f'{cs} <tspan font-style="italic">days</tspan>', streak_note),
-        (f'{data["active_days"]}<tspan fill="#8e8e93"> / {total_days}</tspan>', "days with a commit"),
+        (f'{data["active_days"]}<tspan class="stat-muted"> / {total_days}</tspan>', "days with a commit"),
         (f'{data["best_day"]["count"]}', "on the busiest day"),
     ]
     side = []
@@ -211,20 +251,85 @@ def activity(data):
         y = 104 + i * 92
         side.append(
             f'<g class="r" {d(2.6 + i * 0.15)}>'
-            f'<text x="650" y="{y}" font-family="{SERIF}" font-size="40" fill="{INK}">{big}</text>'
+            f'<text class="stat-val sv{i}" x="650" y="{y}" font-family="{SERIF}" font-size="40">{big}</text>'
             f'<text x="650" y="{y + 24}" font-family="{SANS}" font-size="13" fill="{MUTED}">{small}</text></g>'
         )
         if i < 2:
             side.append(f'<rect class="f" {d(2.6)} x="650" y="{y + 44}" width="190" height="1" fill="{RULE}"/>')
+
+    total = data["total_contributions"]
+    contrib_x = 38 + sum(SERIF_52_ADV.get(ch, 20.0) for ch in f"{total:,} ")
+
+    if interactive:
+        # Version 1: JS requestAnimationFrame counts #act-total 0 -> total on hover; CSS staggers stats grey -> blue
+        heading = (
+            f'<g class="r" {d(2.0)}>'
+            f'<text id="act-total" data-target="{total}" x="38" y="114" font-family="{SERIF}" font-size="52" fill="{INK}">{total:,}</text>'
+            f'<text x="{contrib_x:.1f}" y="114" font-family="{SERIF}" font-size="52" font-style="italic" fill="{INK}">contributions</text>'
+            f'</g>'
+        )
+        extra_css = (
+            f".stat-val{{fill:{INK};transition:fill .25s ease}}"
+            ".stat-muted{fill:#8e8e93;transition:fill .25s ease}"
+        )
+    else:
+        # Version 2 (Autoplay): pure CSS 8s synchronized loop:
+        #   0%..10% (0.0s..0.8s): total counts 0 -> total
+        #   14%..33% (1.1s..2.6s): streak stats turn blue one by one, hold until 76%, return to idle 76%..86%
+        extra_css_parts = [
+            f"@keyframes st0{{0%,14%{{fill:{INK}}}19%,76%{{fill:{TECH}}}86%,100%{{fill:{INK}}}}}",
+            f"@keyframes st1{{0%,21%{{fill:{INK}}}26%,76%{{fill:{TECH}}}86%,100%{{fill:{INK}}}}}",
+            f"@keyframes st1m{{0%,21%{{fill:#8e8e93}}26%,76%{{fill:{TECH}}}86%,100%{{fill:#8e8e93}}}}",
+            f"@keyframes st2{{0%,28%{{fill:{INK}}}33%,76%{{fill:{TECH}}}86%,100%{{fill:{INK}}}}}",
+            f".stat-val{{fill:{INK}}}",
+            ".stat-muted{fill:#8e8e93}",
+            ".sv0{animation:st0 8s ease 2.00s infinite both}",
+            ".sv1{animation:st1 8s ease 2.00s infinite both}",
+            ".sv1 .stat-muted{animation:st1m 8s ease 2.00s infinite both}",
+            ".sv2{animation:st2 8s ease 2.00s infinite both}",
+        ]
+        if total > 0:
+            vals = []
+            for i in range(20):
+                v = round(total * (1 - (1 - i / 19) ** 1.4))
+                if not vals or v > vals[-1]:
+                    vals.append(v)
+            if vals[-1] != total:
+                vals.append(total)
+            k = len(vals)
+            extra_css_parts.append(".cnt-step{opacity:0}")
+            extra_css_parts.append("@keyframes cnt-fin{0%{opacity:0}10%,100%{opacity:1}}")
+            extra_css_parts.append(".cnt-final{opacity:0;animation:cnt-fin 8s steps(1,end) 2.00s infinite both}")
+            cnt_els = []
+            for i, v in enumerate(vals[:-1]):
+                p0 = i / (k - 1) * 10
+                p1 = (i + 1) / (k - 1) * 10
+                kf = f"0%{{opacity:1}}{p1:.2f}%,100%{{opacity:0}}" if i == 0 else f"0%{{opacity:0}}{p0:.2f}%{{opacity:1}}{p1:.2f}%,100%{{opacity:0}}"
+                extra_css_parts.append(f"@keyframes cnt{i}{{{kf}}}")
+                extra_css_parts.append(f".c{i}{{animation:cnt{i} 8s steps(1,end) 2.00s infinite}}")
+                cnt_els.append(f'<text class="cnt-step c{i}" x="38" y="114" font-family="{SERIF}" font-size="52" fill="{INK}">{v:,}</text>')
+            cnt_els.append(f'<text class="cnt-final" x="38" y="114" font-family="{SERIF}" font-size="52" fill="{INK}">{total:,}</text>')
+            cnt_els.append(f'<text x="{contrib_x:.1f}" y="114" font-family="{SERIF}" font-size="52" font-style="italic" fill="{INK}">contributions</text>')
+            heading = f'<g class="r" {d(2.0)}>{"".join(cnt_els)}</g>'
+        else:
+            heading = f'<text class="r" {d(2.0)} x="38" y="114" font-family="{SERIF}" font-size="52" fill="{INK}">0 <tspan font-style="italic">contributions</tspan></text>'
+        extra_css = "".join(extra_css_parts)
+
     body = f"""
 <rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
 <text class="f" {d(1.9)} x="40" y="58" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">THE LAST 12 MONTHS ON GITHUB</text>
-<text class="r" {d(2.0)} x="38" y="114" font-family="{SERIF}" font-size="52" fill="{INK}">{data["total_contributions"]:,} <tspan font-style="italic">contributions</tspan></text>
+{heading}
 {''.join(bars)}
 {''.join(side)}
 """
-    write("activity.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
-                              f'{data["total_contributions"]:,} contributions in the last year, {cs}-day streak'))
+    out = svg(
+        W, h, body, ["serif", "serif-i", "sans", "mono"],
+        f'{total:,} contributions in the last year, {cs}-day streak',
+        extra_css=extra_css, include_fonts=not interactive, svg_cls="v1-svg" if interactive else "",
+    )
+    if interactive:
+        return out
+    write("activity.svg", out)
 
 
 # ---- 3 · blue contribution graph -----------------------------------------------
@@ -241,7 +346,7 @@ def level_for(day, max_count):
     return 1 if ratio <= 0.25 else 2 if ratio <= 0.5 else 3 if ratio <= 0.75 else 4
 
 
-def heatmap(data):
+def heatmap(data, interactive=False):
     days = data["days"]
     first = datetime.date.fromisoformat(days[0]["date"])
     lead = (first.weekday() + 1) % 7  # sunday = 0
@@ -283,7 +388,11 @@ def heatmap(data):
     h = gy + 7 * step + 44
     body = f"""
 <rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
-<text class="r" {d(0.8)} x="42" y="60" font-family="{SERIF}" font-size="34" fill="{INK}">Every day, <tspan font-style="italic" fill="{TECH}">in blue</tspan></text>
+<g class="r" {d(0.8)}>
+  <text x="42" y="60" font-family="{SERIF}" font-size="34" fill="{INK}">Every day, <tspan font-style="italic" fill="{TECH}">in blue</tspan></text>
+  <!-- Effect: "in blue" left-to-right underline -->
+  <line class="blue-line" x1="165" y1="65" x2="251" y2="65" stroke="{TECH}" stroke-width="2" stroke-linecap="round"/>
+</g>
 <text class="f" {d(0.8)} x="{right}" y="58" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">REFRESHED EVERY 3H</text>
 {''.join(cells)}
 <g class="f" {d(2.4)}>{labels}
@@ -291,8 +400,134 @@ def heatmap(data):
 {legend}
 <text x="{legend_x + len(BLUE) * 14 + 2}" y="{gy + 7 * step + 18}" font-family="{MONO}" font-size="11" fill="{MUTED}">more</text></g>
 """
-    write("heatmap.svg", svg(W, h, body, ["serif", "serif-i", "mono"],
-                             f'Contribution graph: {data["total_contributions"]:,} contributions in the last year'))
+    if interactive:
+        # Version 1: hover-triggered left-to-right underline draw (hidden when idle)
+        extra_css = ".blue-line{stroke-dasharray:88;stroke-dashoffset:88;transition:stroke-dashoffset .38s cubic-bezier(.2,.8,.2,1)}"
+    else:
+        # Version 2 (Autoplay): draws left-to-right on load (1.15s) and replays gently every 7s
+        extra_css = (
+            "@keyframes blue-loop{0%,6%{stroke-dashoffset:88;opacity:1}16%,78%{stroke-dashoffset:0;opacity:1}86%{stroke-dashoffset:0;opacity:0}87%,100%{stroke-dashoffset:88;opacity:0}}"
+            ".blue-line{stroke-dasharray:88;stroke-dashoffset:88;animation:blue-loop 7s cubic-bezier(.2,.8,.2,1) 1.15s infinite}"
+        )
+    out = svg(
+        W, h, body, ["serif", "serif-i", "mono"],
+        f'Contribution graph: {data["total_contributions"]:,} contributions in the last year',
+        extra_css=extra_css, include_fonts=not interactive, svg_cls="v1-svg" if interactive else "",
+    )
+    if interactive:
+        return out
+    write("heatmap.svg", out)
+
+
+def interactive_page(data):
+    """Render Version 1: self-contained interactive HTML page with inline SVGs into docs/index.html."""
+    fonts_css = font_face(["serif", "serif-i", "sans", "mono"])
+    hero_svg = hero(interactive=True)
+    heat_svg = heatmap(data, interactive=True)
+    act_svg = activity(data, interactive=True)
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aamir Jamadar — GitHub Profile Cards (Interactive)</title>
+  <style>
+    {fonts_css}
+    *, *::before, *::after {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      padding: 32px 16px;
+      background: #ffffff;
+      color: {INK};
+      font-family: {SANS};
+      -webkit-font-smoothing: antialiased;
+    }}
+    .stack {{
+      max-width: {W}px;
+      margin: 0 auto;
+    }}
+    .card-slot {{
+      display: block;
+    }}
+    .v1-svg {{
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      /* Effect 1: Card lift + soft shadow */
+      transform: translateY(0);
+      filter: drop-shadow(0 0 0 rgba(17, 17, 17, 0));
+      transition: transform .28s cubic-bezier(.2, .8, .2, 1), filter .28s cubic-bezier(.2, .8, .2, 1);
+    }}
+    .card-slot:hover .v1-svg {{
+      transform: translateY(-4px);
+      filter: drop-shadow(0 12px 18px rgba(17, 17, 17, .12));
+    }}
+    /* Effect 2: "in blue" underline draws left to right */
+    #heatmap:hover .blue-line {{ stroke-dashoffset: 0; }}
+    /* Effect 4: Streak numbers switch from grey/dark to blue one by one */
+    #activity:hover .sv0 {{ fill: {TECH}; transition-delay: 0s; }}
+    #activity:hover .sv1,
+    #activity:hover .sv1 .stat-muted {{ fill: {TECH}; transition-delay: .15s; }}
+    #activity:hover .sv2 {{ fill: {TECH}; transition-delay: .30s; }}
+    /* Effect 5: Vercel link underline + diagonal arrow nudge */
+    #hero:hover .link-line {{ stroke-dashoffset: 0; }}
+    #hero:hover .nu-wrap {{ transform: translate(4px, -4px); }}
+    @media (prefers-reduced-motion: reduce) {{
+      .v1-svg, .blue-line, .link-line, .nu-wrap, .stat-val, .stat-muted {{ transition: none !important; }}
+      .card-slot:hover .v1-svg {{ transform: none; filter: none; }}
+      #hero:hover .nu-wrap {{ transform: none; }}
+    }}
+  </style>
+</head>
+<body>
+  <main class="stack">
+    <section id="hero" class="card-slot">{hero_svg}</section>
+    <section id="heatmap" class="card-slot">{heat_svg}</section>
+    <section id="activity" class="card-slot">{act_svg}</section>
+  </main>
+  <script>
+    // Effect 3: Count total contributions from 0 up to target on every hover
+    (function () {{
+      const slot = document.getElementById("activity");
+      const numEl = document.getElementById("act-total");
+      if (!slot || !numEl) return;
+      const target = Number(numEl.dataset.target || 0);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let rafId = 0;
+
+      function format(n) {{
+        return n.toLocaleString("en-US");
+      }}
+
+      slot.addEventListener("mouseenter", () => {{
+        if (reduced || target <= 0) return;
+        cancelAnimationFrame(rafId);
+        const start = performance.now();
+        const duration = 650;
+        function tick(now) {{
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 2.2);
+          numEl.textContent = format(Math.round(target * eased));
+          if (t < 1) rafId = requestAnimationFrame(tick);
+        }}
+        rafId = requestAnimationFrame(tick);
+      }});
+
+      slot.addEventListener("mouseleave", () => {{
+        cancelAnimationFrame(rafId);
+        numEl.textContent = format(target);
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"""
+    os.makedirs(DOCS, exist_ok=True)
+    path = os.path.join(DOCS, "index.html")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
+    print(f"wrote docs/index.html ({len(page) // 1024} KB)")
 
 
 if __name__ == "__main__":
@@ -300,3 +535,4 @@ if __name__ == "__main__":
     hero()
     activity(data)
     heatmap(data)
+    interactive_page(data)
