@@ -46,10 +46,27 @@
     /* Effect 5: Vercel link underline + diagonal arrow nudge */
     #hero:hover .link-line { stroke-dashoffset: 0; }
     #hero:hover .nu-wrap { transform: translate(4px, -4px); }
+    .footer-pills {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      display: inline-block;
+      text-decoration: none;
+    }
+    .v1-pill-svg {
+      display: block;
+      overflow: visible;
+    }
     @media (prefers-reduced-motion: reduce) {
-      .v1-svg, .blue-line, .link-line, .nu-wrap, .stat-val, .stat-muted { transition: none !important; }
+      .v1-svg, .blue-line, .link-line, .nu-wrap, .stat-val, .stat-muted, .pill, .pill-bg, .pill-line { transition: none !important; }
       .card-slot:hover .v1-svg { transform: none; filter: none; }
-      #hero:hover .nu-wrap { transform: none; }
+      #hero:hover .nu-wrap, .pill-link:hover .nu-wrap { transform: none; }
+      .pill-link:hover .pill { transform: none; filter: none; }
     }
   </style>
 </head>
@@ -187,6 +204,91 @@
 <rect class="g" style="animation-delay:2.20s" x="40.0" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Jan: 0</title></rect><text class="f" style="animation-delay:2.20s" x="58.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Jan</text><rect class="g" style="animation-delay:2.27s" x="87.5" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Feb: 0</title></rect><text class="f" style="animation-delay:2.27s" x="106.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Feb</text><rect class="g" style="animation-delay:2.34s" x="135.0" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Mar: 0</title></rect><text class="f" style="animation-delay:2.34s" x="153.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Mar</text><rect class="g" style="animation-delay:2.41s" x="182.5" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Apr: 0</title></rect><text class="f" style="animation-delay:2.41s" x="201.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Apr</text><rect class="g" style="animation-delay:2.48s" x="230.0" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>May: 0</title></rect><text class="f" style="animation-delay:2.48s" x="248.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">May</text><rect class="g" style="animation-delay:2.55s" x="277.5" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Jun: 0</title></rect><text class="f" style="animation-delay:2.55s" x="296.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Jun</text><rect class="g" style="animation-delay:2.62s" x="325.0" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Jul: 0</title></rect><text class="f" style="animation-delay:2.62s" x="343.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Jul</text><rect class="g" style="animation-delay:2.69s" x="372.5" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Aug: 0</title></rect><text class="f" style="animation-delay:2.69s" x="391.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Aug</text><rect class="g" style="animation-delay:2.76s" x="420.0" y="280" width="37.5" height="12" rx="4" fill="#111111"><title>Sep: 3</title></rect><text class="f" style="animation-delay:2.76s" x="438.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Sep</text><text class="p" style="animation-delay:2.96s" x="438.8" y="270" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">3</text><rect class="g" style="animation-delay:2.83s" x="467.5" y="288" width="37.5" height="4" rx="4" fill="#e2e2de"><title>Oct: 0</title></rect><text class="f" style="animation-delay:2.83s" x="486.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Oct</text><rect class="g" style="animation-delay:2.90s" x="515.0" y="272" width="37.5" height="20" rx="4" fill="#111111"><title>Nov: 5</title></rect><text class="f" style="animation-delay:2.90s" x="533.8" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Nov</text><text class="p" style="animation-delay:3.10s" x="533.8" y="262" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">5</text><rect class="g" style="animation-delay:2.97s" x="562.5" y="152" width="37.5" height="140" rx="4" fill="#2f55ff"><title>Dec: 35</title></rect><text class="f" style="animation-delay:2.97s" x="581.2" y="314" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#6e6e73">Dec</text><text class="p" style="animation-delay:3.17s" x="581.2" y="142" text-anchor="middle" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#2f55ff">35</text>
 <g class="r" style="animation-delay:2.60s"><text class="stat-val sv0" x="650" y="104" font-family="'Instrument Serif', Georgia, serif" font-size="40">2 <tspan font-style="italic">days</tspan></text><text x="650" y="128" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="13" fill="#6e6e73">current streak, longest 4</text></g><rect class="f" style="animation-delay:2.60s" x="650" y="148" width="190" height="1" fill="#dcdcd7"/><g class="r" style="animation-delay:2.75s"><text class="stat-val sv1" x="650" y="196" font-family="'Instrument Serif', Georgia, serif" font-size="40">13<tspan class="stat-muted"> / 366</tspan></text><text x="650" y="220" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="13" fill="#6e6e73">days with a commit</text></g><rect class="f" style="animation-delay:2.60s" x="650" y="240" width="190" height="1" fill="#dcdcd7"/><g class="r" style="animation-delay:2.90s"><text class="stat-val sv2" x="650" y="288" font-family="'Instrument Serif', Georgia, serif" font-size="40">11</text><text x="650" y="312" font-family="Geist, system-ui, -apple-system, sans-serif" font-size="13" fill="#6e6e73">on the busiest day</text></g>
 </svg></section>
+    <nav class="footer-pills" aria-label="Profile links"><a class="pill-link" href="https://theaamirjamadar.vercel.app/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" class="v1-pill-svg" width="109.000" height="30" viewBox="0 0 109.000 30" role="img" aria-label="Portfolio ↗"><title>Portfolio ↗</title><style>
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+@keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
+.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.f{opacity:0;animation:fade .9s ease-out both}
+.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
+.live{animation:pulse 1.6s ease-in-out infinite}
+.n{transform-box:fill-box;animation:nudge 1.8s ease-in-out infinite}
+.nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
+@keyframes tilein{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-9deg)}55%{opacity:1;transform:translateY(-10px) scale(1.05) rotate(2deg)}75%{transform:translateY(3px) scale(.98) rotate(-.8deg)}90%{transform:translateY(-1px) scale(1.01) rotate(.2deg)}100%{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes arrowin{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateY(60px)}to{transform:none}}
+@keyframes sheen{0%{transform:translateX(-260px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.sh{animation:sheen 5s ease-in-out infinite}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}.blue-line,.link-line,.cnt-step,.cnt-final,.sv0,.sv1,.sv2,.sv1 .stat-muted{animation:none!important}.cnt-step{opacity:0!important}.cnt-final{opacity:1!important}}
+.pill{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 0 rgba(47,85,255,0))}.pill-bg{transition:fill .24s ease}.pill-line{transition:stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)}.nu-wrap{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1)}svg:hover .pill{transform:translateY(-2px);filter:drop-shadow(0 6px 10px rgba(47,85,255,.28))}svg:hover .pill-bg{fill:#1a3be0}svg:hover .pill-line{stroke-dashoffset:0!important}svg:hover .nu-wrap{transform:translate(3px,-3px)}</style><g class="pill"><rect class="pill-bg" width="109" height="30" rx="8" fill="#2f55ff"/><text x="14" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">Portfolio</text><line class="pill-line" x1="14" y1="23" x2="78.8" y2="23" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" style="stroke-dasharray:66.8;stroke-dashoffset:66.8"/><g class="nu-wrap"><text class="nu" style="animation-delay:0.00s" x="87" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">&#8599;</text></g></g></svg></a><a class="pill-link" href="https://www.linkedin.com/in/jamadaraamir/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" class="v1-pill-svg" width="102.000" height="30" viewBox="0 0 102.000 30" role="img" aria-label="LinkedIn ↗"><title>LinkedIn ↗</title><style>
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+@keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
+.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.f{opacity:0;animation:fade .9s ease-out both}
+.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
+.live{animation:pulse 1.6s ease-in-out infinite}
+.n{transform-box:fill-box;animation:nudge 1.8s ease-in-out infinite}
+.nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
+@keyframes tilein{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-9deg)}55%{opacity:1;transform:translateY(-10px) scale(1.05) rotate(2deg)}75%{transform:translateY(3px) scale(.98) rotate(-.8deg)}90%{transform:translateY(-1px) scale(1.01) rotate(.2deg)}100%{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes arrowin{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateY(60px)}to{transform:none}}
+@keyframes sheen{0%{transform:translateX(-260px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.sh{animation:sheen 5s ease-in-out infinite}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}.blue-line,.link-line,.cnt-step,.cnt-final,.sv0,.sv1,.sv2,.sv1 .stat-muted{animation:none!important}.cnt-step{opacity:0!important}.cnt-final{opacity:1!important}}
+.pill{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 0 rgba(47,85,255,0))}.pill-bg{transition:fill .24s ease}.pill-line{transition:stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)}.nu-wrap{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1)}svg:hover .pill{transform:translateY(-2px);filter:drop-shadow(0 6px 10px rgba(47,85,255,.28))}svg:hover .pill-bg{fill:#1a3be0}svg:hover .pill-line{stroke-dashoffset:0!important}svg:hover .nu-wrap{transform:translate(3px,-3px)}</style><g class="pill"><rect class="pill-bg" width="102" height="30" rx="8" fill="#2f55ff"/><text x="14" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">LinkedIn</text><line class="pill-line" x1="14" y1="23" x2="71.6" y2="23" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" style="stroke-dasharray:59.6;stroke-dashoffset:59.6"/><g class="nu-wrap"><text class="nu" style="animation-delay:0.20s" x="80" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">&#8599;</text></g></g></svg></a><a class="pill-link" href="mailto:aamirjamadar2007@gmail.com"><svg xmlns="http://www.w3.org/2000/svg" class="v1-pill-svg" width="80.000" height="30" viewBox="0 0 80.000 30" role="img" aria-label="Email ↗"><title>Email ↗</title><style>
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+@keyframes nudgeup{0%,100%{transform:none}50%{transform:translate(3px,-3px)}}
+.r{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box}
+.f{opacity:0;animation:fade .9s ease-out both}
+.g{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease-out both}
+.live{animation:pulse 1.6s ease-in-out infinite}
+.n{transform-box:fill-box;animation:nudge 1.8s ease-in-out infinite}
+.nu{transform-box:fill-box;animation:nudgeup 1.8s ease-in-out infinite}
+@keyframes tilein{0%{opacity:0;transform:translateY(90px) scale(.6) rotate(-9deg)}55%{opacity:1;transform:translateY(-10px) scale(1.05) rotate(2deg)}75%{transform:translateY(3px) scale(.98) rotate(-.8deg)}90%{transform:translateY(-1px) scale(1.01) rotate(.2deg)}100%{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes arrowin{0%{opacity:0;transform:translateX(-30px)}60%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateY(60px)}to{transform:none}}
+@keyframes sheen{0%{transform:translateX(-260px) skewX(-20deg)}22%,100%{transform:translateX(420px) skewX(-20deg)}}
+@keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
+.ti{opacity:0;transform-box:fill-box;transform-origin:50% 60%;animation:tilein 1.1s cubic-bezier(.2,.8,.2,1) both}
+.sl{opacity:0;transform-box:fill-box;animation:slidein .6s cubic-bezier(.2,.7,.2,1) both}
+.ai{opacity:0;transform-box:fill-box;animation:arrowin .7s cubic-bezier(.2,.7,.2,1) both}
+.ro{transform-box:fill-box;animation:roll .8s cubic-bezier(.15,.8,.2,1) both}
+.sh{animation:sheen 5s ease-in-out infinite}
+.rg{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out both}
+@media (prefers-reduced-motion: reduce){.r,.f,.g,.p,.live,.n,.nu,.ti,.sl,.ai,.ro,.rg{animation:none!important;opacity:1!important;transform:none!important}.sh,.rg{display:none}.blue-line,.link-line,.cnt-step,.cnt-final,.sv0,.sv1,.sv2,.sv1 .stat-muted{animation:none!important}.cnt-step{opacity:0!important}.cnt-final{opacity:1!important}}
+.pill{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 0 rgba(47,85,255,0))}.pill-bg{transition:fill .24s ease}.pill-line{transition:stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)}.nu-wrap{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1)}svg:hover .pill{transform:translateY(-2px);filter:drop-shadow(0 6px 10px rgba(47,85,255,.28))}svg:hover .pill-bg{fill:#1a3be0}svg:hover .pill-line{stroke-dashoffset:0!important}svg:hover .nu-wrap{transform:translate(3px,-3px)}</style><g class="pill"><rect class="pill-bg" width="80" height="30" rx="8" fill="#2f55ff"/><text x="14" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">Email</text><line class="pill-line" x1="14" y1="23" x2="50.0" y2="23" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" style="stroke-dasharray:38.0;stroke-dashoffset:38.0"/><g class="nu-wrap"><text class="nu" style="animation-delay:0.40s" x="58" y="19" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#ffffff">&#8599;</text></g></g></svg></a></nav>
   </main>
   <script>
     // Effect 3: Count total contributions from 0 up to target on every hover

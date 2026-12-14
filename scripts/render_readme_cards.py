@@ -419,12 +419,55 @@ def heatmap(data, interactive=False):
     write("heatmap.svg", out)
 
 
+# ---- 4 · footer link pills (Portfolio, LinkedIn, Email) ----------------------
+LINK_PILLS = [
+    ("portfolio", "Portfolio", "https://theaamirjamadar.vercel.app/"),
+    ("linkedin", "LinkedIn", "https://www.linkedin.com/in/jamadaraamir/"),
+    ("email", "Email", "mailto:aamirjamadar2007@gmail.com"),
+]
+
+
+def link_pill(slug, label, url, delay=0.0, interactive=False):
+    """Small blue link pill matching brand tokens (autoplay nudge for README, full hover for interactive)."""
+    tw = len(label) * 7.2
+    pw, ph = round(tw + 44), 30
+    body = (
+        f'<g class="pill">'
+        f'<rect class="pill-bg" width="{pw}" height="{ph}" rx="8" fill="{TECH}"/>'
+        f'<text x="14" y="19" font-family="{MONO}" font-size="12" fill="#ffffff">{escape(label)}</text>'
+        f'<line class="pill-line" x1="14" y1="23" x2="{14 + tw:.1f}" y2="23" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" '
+        f'style="stroke-dasharray:{tw + 2:.1f};stroke-dashoffset:{tw + 2:.1f}"/>'
+        f'<g class="nu-wrap"><text class="nu" style="animation-delay:{delay:.2f}s" x="{pw - 22}" y="19" font-family="{MONO}" font-size="12" fill="#ffffff">&#8599;</text></g>'
+        f'</g>'
+    )
+    extra_css = (
+        ".pill{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 0 rgba(47,85,255,0))}"
+        ".pill-bg{transition:fill .24s ease}"
+        ".pill-line{transition:stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)}"
+        ".nu-wrap{transform-box:fill-box;transition:transform .24s cubic-bezier(.2,.8,.2,1)}"
+        "svg:hover .pill{transform:translateY(-2px);filter:drop-shadow(0 6px 10px rgba(47,85,255,.28))}"
+        "svg:hover .pill-bg{fill:#1a3be0}"
+        "svg:hover .pill-line{stroke-dashoffset:0!important}"
+        "svg:hover .nu-wrap{transform:translate(3px,-3px)}"
+    )
+    svg_str = svg(
+        pw, ph, body, ["mono"], f"{label} ↗",
+        extra_css=extra_css, bottom=0, include_fonts=not interactive,
+        svg_cls="v1-pill-svg" if interactive else "",
+    )
+    if interactive:
+        rel = ' target="_blank" rel="noopener"' if url.startswith("http") else ""
+        return f'<a class="pill-link" href="{escape(url)}"{rel}>{svg_str}</a>'
+    write(f"link-{slug}.svg", svg_str)
+
+
 def interactive_page(data):
     """Render Version 1: self-contained interactive HTML page with inline SVGs into docs/index.html."""
     fonts_css = font_face(["serif", "serif-i", "sans", "mono"])
     hero_svg = hero(interactive=True)
     heat_svg = heatmap(data, interactive=True)
     act_svg = activity(data, interactive=True)
+    pills_html = "".join(link_pill(slug, lbl, url, i * 0.2, interactive=True) for i, (slug, lbl, url) in enumerate(LINK_PILLS))
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -473,10 +516,27 @@ def interactive_page(data):
     /* Effect 5: Vercel link underline + diagonal arrow nudge */
     #hero:hover .link-line {{ stroke-dashoffset: 0; }}
     #hero:hover .nu-wrap {{ transform: translate(4px, -4px); }}
+    .footer-pills {{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }}
+    .pill-link {{
+      display: inline-block;
+      text-decoration: none;
+    }}
+    .v1-pill-svg {{
+      display: block;
+      overflow: visible;
+    }}
     @media (prefers-reduced-motion: reduce) {{
-      .v1-svg, .blue-line, .link-line, .nu-wrap, .stat-val, .stat-muted {{ transition: none !important; }}
+      .v1-svg, .blue-line, .link-line, .nu-wrap, .stat-val, .stat-muted, .pill, .pill-bg, .pill-line {{ transition: none !important; }}
       .card-slot:hover .v1-svg {{ transform: none; filter: none; }}
-      #hero:hover .nu-wrap {{ transform: none; }}
+      #hero:hover .nu-wrap, .pill-link:hover .nu-wrap {{ transform: none; }}
+      .pill-link:hover .pill {{ transform: none; filter: none; }}
     }}
   </style>
 </head>
@@ -485,6 +545,7 @@ def interactive_page(data):
     <section id="hero" class="card-slot">{hero_svg}</section>
     <section id="heatmap" class="card-slot">{heat_svg}</section>
     <section id="activity" class="card-slot">{act_svg}</section>
+    <nav class="footer-pills" aria-label="Profile links">{pills_html}</nav>
   </main>
   <script>
     // Effect 3: Count total contributions from 0 up to target on every hover
@@ -535,4 +596,6 @@ if __name__ == "__main__":
     hero()
     activity(data)
     heatmap(data)
+    for i, (slug, lbl, url) in enumerate(LINK_PILLS):
+        link_pill(slug, lbl, url, i * 0.2)
     interactive_page(data)

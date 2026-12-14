@@ -8,7 +8,7 @@
 </div>
 
 <p align="center">
-  <a href="https://theaamirjamadar.vercel.app/">Portfolio ↗</a> &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://www.linkedin.com/in/jamadaraamir/">LinkedIn ↗</a> &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="mailto:aamirjamadar2007@gmail.com">Email ↗</a>
+  <a href="https://theaamirjamadar.vercel.app/"><img src="./cards/link-portfolio.svg" alt="Portfolio ↗" /></a>&nbsp;
+  <a href="https://www.linkedin.com/in/jamadaraamir/"><img src="./cards/link-linkedin.svg" alt="LinkedIn ↗" /></a>&nbsp;
+  <a href="mailto:aamirjamadar2007@gmail.com"><img src="./cards/link-email.svg" alt="Email ↗" /></a>
 </p>
